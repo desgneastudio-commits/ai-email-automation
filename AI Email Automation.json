@@ -1,0 +1,396 @@
+{
+  "name": "Project 1: AI Email Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "maxResults": 1,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        0
+      ],
+      "id": "b1eeade9-ec1c-4e7d-aab2-b5593e5dc5bb",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JzmthFoJoLScAbk1",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Email Assistant.\n\nAnalyze the following email.\n\nSubject:\n{{ $json.Subject }}\n\nBody:\n{{$node[\"Gmail Trigger\"].json.snippet}}\n\nReturn ONLY valid JSON.\n\n{\n  \"category\":\"\",\n  \"priority\":\"\",\n  \"spam\":\"\",\n  \"summary\":\"\",\n  \"reply\":\"\"\n}\n\nCategory:\n- Customer Support\n- Sales\n- HR\n- Finance\n- Technical Support\n- Marketing\n- General Inquiry\n- Spam\n\nPriority:\n- High\n- Medium\n- Low\n\nSpam:\n- Yes\n- No\n\n```text\nReturn ONLY raw JSON.\n\nDo NOT wrap the JSON in ```json.\nDo NOT add markdown.\nDo NOT add any explanation.\nReturn only the JSON object.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "be1b35f3-6599-48f1-ab74-906a93c6c0e9",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        208
+      ],
+      "id": "6d62f233-8395-44b4-9e05-ad54fb3cb32c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LHeOYmaLCCNTGM0C",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "10e01116-1e20-48d9-bfaf-310063f166ad",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "=\"spam\" : \"yes\"",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        0
+      ],
+      "id": "f74b2b12-5651-4dbc-83fa-65ff6c0d0cf7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = JSON.parse($json.text);\n\nreturn [\n  {\n    json: data\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        0
+      ],
+      "id": "c158c251-7216-4626-9afa-4eddbafb632e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1OhcXd9odU3QeHjbel-aR2TZCm5haYos4a4hhQesNtIw",
+          "mode": "list",
+          "cachedResultName": "AI Email Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OhcXd9odU3QeHjbel-aR2TZCm5haYos4a4hhQesNtIw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OhcXd9odU3QeHjbel-aR2TZCm5haYos4a4hhQesNtIw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Category": "={{ $json.category }}",
+            "Priority": "={{ $json.priority }}",
+            "Span": "={{ $json.spam }}",
+            "Summary": "={{ $json.summary }}",
+            "Reply": "={{ $json.reply }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Span",
+              "displayName": "Span",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reply",
+              "displayName": "Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        16
+      ],
+      "id": "0da39ea0-8772-47bb-a8d4-33feab566198",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Xy4NtjnphBOX09So",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{$node[\"Gmail Trigger\"].json.Subject}}",
+        "message": "={{$node[\"Code in JavaScript\"].json.reply}}",
+        "options": {
+          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        16
+      ],
+      "id": "99d30758-676c-455d-8a50-5ac4c669fdb2",
+      "name": "Create a draft",
+      "webhookId": "b213e626-2a28-45fd-b02a-ac8f5de115d0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JzmthFoJoLScAbk1",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$node[\"Gmail Trigger\"].json.From.match(/<(.+)>/)[1]}}",
+        "subject": "=Re: {{$node[\"Gmail Trigger\"].json.Subject}}",
+        "emailType": "text",
+        "message": "={{$node[\"Code in JavaScript\"].json.reply}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        16
+      ],
+      "id": "0ae8cc71-cab9-4e0c-8aea-cde83449d0af",
+      "name": "Send a message",
+      "webhookId": "91e54c68-1eea-4a65-9458-f5549c1922ce",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JzmthFoJoLScAbk1",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BG2LSS8MB",
+          "mode": "list",
+          "cachedResultName": "all-email-alerts"
+        },
+        "text": "=📩 New Email Received  Subject: {{$node[\"Gmail Trigger\"].json.Subject}}  Category: {{$node[\"Code in JavaScript\"].json.category}}  Priority: {{$node[\"Code in JavaScript\"].json.priority}}  Spam: {{$node[\"Code in JavaScript\"].json.spam}}  Summary: {{$node[\"Code in JavaScript\"].json.summary}}  Reply Draft: {{$node[\"Code in JavaScript\"].json.reply}}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1216,
+        16
+      ],
+      "id": "7a231e4e-b3f0-4714-9e6c-95d5d7a22301",
+      "name": "Send a message1",
+      "webhookId": "e0cef6f6-d366-4a94-864e-d23d47d75701",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "CfUAYzHbrW3gYHSS",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6ce1ad32-f39d-4890-b821-4f25c3e293a1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "282b07474fc0864c3e837760c1e2b49c4886b610775b4c3f8f3dad53c2914bb0"
+  },
+  "nodeGroups": [],
+  "id": "QTGnqd2srKQSsc42",
+  "tags": []
+}
